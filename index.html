@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Store - Python API + SQLite + vanilla JS</title>
+  <meta name="description" content="A small e-commerce demo: product catalog, cart and orders backed by a Python REST API and SQLite." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#top">Mini Store</a>
+      <button id="cart-toggle" class="cart-button" type="button" aria-expanded="false" aria-controls="cart-panel">
+        Cart <span id="cart-count" class="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <p id="api-warning" class="warning" hidden>
+      The API is not reachable. Start it with <code>python api.py</code> in this folder
+      (it serves http://127.0.0.1:8000), then reload this page.
+    </p>
+
+    <h1>Products</h1>
+    <p class="lede">Catalog, cart and orders from a Python + SQLite API. Prices are always recalculated on the server.</p>
+
+    <ul id="product-list" class="product-grid" aria-label="Products"></ul>
+
+    <section id="order-result" class="order-result" hidden aria-live="polite"></section>
+  </main>
+
+  <aside id="cart-panel" class="cart-panel" hidden aria-label="Cart">
+    <div class="cart-head">
+      <h2>Your cart</h2>
+      <button id="cart-close" type="button" aria-label="Close cart">Close</button>
+    </div>
+    <ul id="cart-list" class="cart-list"></ul>
+    <p class="cart-total">Total: <strong id="cart-total">0.00</strong></p>
+    <button id="place-order" type="button" class="primary">Place order</button>
+    <p id="cart-message" class="cart-message" role="status"></p>
+  </aside>
+
+  <footer class="site-footer wrap">
+    <p>Practice project: Python standard library API, SQLite, vanilla JavaScript. Source on GitHub.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
