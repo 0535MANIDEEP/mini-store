@@ -17,6 +17,24 @@
     </div>
   </header>
 
+  <div class="auth-bar">
+    <div class="wrap auth-row">
+      <form id="auth-form" class="auth-form">
+        <input id="auth-username" type="text" autocomplete="username" placeholder="Username"
+               aria-label="Username" minlength="3" maxlength="30" required />
+        <input id="auth-password" type="password" autocomplete="current-password" placeholder="Password"
+               aria-label="Password" minlength="8" required />
+        <button type="submit">Log in</button>
+        <button type="button" id="auth-register" class="ghost">Create account</button>
+      </form>
+      <div id="auth-signed-in" class="auth-signed-in" hidden>
+        <span id="auth-who" class="auth-who"></span>
+        <button type="button" id="auth-logout" class="ghost">Log out</button>
+      </div>
+      <p id="auth-message" class="auth-message" role="status"></p>
+    </div>
+  </div>
+
   <main id="top" class="wrap">
     <p id="api-warning" class="warning" hidden>
       The API is not reachable. Start it with <code>python api.py</code> in this folder
@@ -43,7 +61,7 @@
   </aside>
 
   <footer class="site-footer wrap">
-    <p>Practice project: Python standard library API, SQLite, vanilla JavaScript. Source on GitHub.</p>
+    <p>Python standard library API, SQLite, vanilla JavaScript. Source on GitHub.</p>
   </footer>
 
   <script src="app.js"></script>

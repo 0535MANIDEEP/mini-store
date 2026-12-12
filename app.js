@@ -3,10 +3,15 @@
  *
  * Talks to api.py (Python + SQLite). The cart lives in localStorage; prices and
  * the order total are always computed by the server, never trusted from here.
- * All product text is rendered with textContent, never innerHTML.
+ * Login sets an HttpOnly cookie on the API origin; every authenticated request
+ * sends it with credentials: 'include'. All text is rendered with textContent,
+ * never innerHTML.
  */
 
-const API_BASE = 'http://127.0.0.1:8000';
+// Same host as the page (localhost, not 127.0.0.1): localhost:8782 -> localhost:8000
+// is same-site, so the SameSite=Lax session cookie is sent. Different ports still
+// mean cross-origin, which is why the API allows this origin with credentials.
+const API_BASE = 'http://localhost:8000';
 const CART_KEY = 'mini-store-cart';
 
 const productList = document.getElementById('product-list');
@@ -20,8 +25,17 @@ const cartTotal = document.getElementById('cart-total');
 const cartMessage = document.getElementById('cart-message');
 const placeOrder = document.getElementById('place-order');
 const orderResult = document.getElementById('order-result');
+const authForm = document.getElementById('auth-form');
+const authUsername = document.getElementById('auth-username');
+const authPassword = document.getElementById('auth-password');
+const authRegister = document.getElementById('auth-register');
+const authSignedIn = document.getElementById('auth-signed-in');
+const authWho = document.getElementById('auth-who');
+const authLogout = document.getElementById('auth-logout');
+const authMessage = document.getElementById('auth-message');
 
 let products = [];
+let currentUser = null;
 
 function readCart() {
   try {
@@ -136,6 +150,70 @@ function renderCart() {
   placeOrder.disabled = cart.length === 0;
 }
 
+async function sendAuth(path, body) {
+  try {
+    const res = await fetch(API_BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => null);
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return { ok: false, status: 0, data: null };
+  }
+}
+
+async function refreshAuth() {
+  try {
+    const res = await fetch(API_BASE + '/me', { credentials: 'include' });
+    currentUser = res.ok ? await res.json() : null;
+  } catch {
+    currentUser = null;
+  }
+  renderAuth();
+}
+
+function renderAuth() {
+  const signedIn = Boolean(currentUser);
+  authForm.hidden = signedIn;
+  authSignedIn.hidden = !signedIn;
+  if (signedIn) {
+    authWho.textContent = 'Signed in as ' + currentUser.username + ' (' + currentUser.role + ')';
+  }
+}
+
+async function submitAuth(createFirst) {
+  const username = authUsername.value.trim();
+  const password = authPassword.value;
+  authMessage.textContent = '';
+  if (createFirst) {
+    const created = await sendAuth('/register', { username, password });
+    if (!created.ok) {
+      authMessage.textContent = created.data ? created.data.error : 'Could not reach the API.';
+      return;
+    }
+  }
+  const result = await sendAuth('/login', { username, password });
+  if (!result.ok) {
+    authMessage.textContent = result.data ? result.data.error : 'Could not reach the API.';
+    return;
+  }
+  authPassword.value = '';
+  await refreshAuth();
+}
+
+authForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitAuth(false);
+});
+authRegister.addEventListener('click', () => submitAuth(true));
+authLogout.addEventListener('click', async () => {
+  await sendAuth('/logout', {});
+  await refreshAuth();
+});
+
 async function submitOrder() {
   const cart = readCart();
   if (!cart.length) return;
@@ -151,9 +229,14 @@ async function submitOrder() {
     const res = await fetch(API_BASE + '/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ items }),
     });
     const data = await res.json();
+    if (res.status === 401) {
+      cartMessage.textContent = 'Log in to place an order.';
+      return;
+    }
     if (!res.ok) {
       cartMessage.textContent = data.error || 'Order failed.';
       return;
@@ -185,3 +268,4 @@ placeOrder.addEventListener('click', submitOrder);
 
 loadProducts();
 renderCart();
+refreshAuth();

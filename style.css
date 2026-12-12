@@ -264,3 +264,66 @@ button.primary {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+.auth-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.auth-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.auth-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-row input {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  color: var(--text);
+}
+
+.auth-row button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-row button.ghost {
+  background: transparent;
+  color: var(--accent);
+}
+
+.auth-row button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.auth-who {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.auth-message {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--danger);
+}
